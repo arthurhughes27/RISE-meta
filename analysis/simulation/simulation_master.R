@@ -1,11 +1,17 @@
-# Master simulation script: runs all simulation scripts
-# Main manuscript
-source(fs::path("analysis", "simulation", "main", "simulation_parametric_calibration_main.R"))
-source(fs::path("analysis", "simulation", "main", "simulation_parametric_power_main.R"))
+# Master simulation script: runs all scenarios of the parametric simulation study.
+# Each script caches its results in output/results/simulation/ and is skipped
+# if the cached file exists (delete it to re-run). Shared settings are in
+# simulation_settings.R and helper functions in R/simulation_functions.R.
+# Previous simulation scripts are kept in analysis/simulation/archive/.
 
-# Supporting information
-source(fs::path("analysis", "simulation", "supplementary", "simulation_parametric_power_trueMean.R"))
-source(fs::path("analysis", "simulation", "supplementary", "simulation_parametric_calibration_trueMean.R"))
-source(fs::path("analysis", "simulation", "supplementary", "simulation_parametric_calibration_metaAnalysisModel.R"))
-source(fs::path("analysis", "simulation", "supplementary", "simulation_nonparametric_nstudies.R"))
-source(fs::path("analysis", "simulation", "supplementary", "simulation_nonparametric_nsamples.R"))
+scripts <- c(
+  "simulation_S1_calibration.R",      # calibration (FPR) under the LFC
+  "simulation_S2_power.R",            # power for valid markers
+  "simulation_S3_heterogeneity.R",    # CI- vs PI-based test under heterogeneity
+  "simulation_S4_multiple_testing.R"  # FDR and power after BH adjustment
+)
+
+for (s in scripts) {
+  message("Running ", s)
+  local(source(fs::path("analysis", "simulation", "main", s), local = TRUE))
+}

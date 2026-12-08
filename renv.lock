@@ -1100,7 +1100,7 @@
       "RemoteRepo": "SurrogateRank",
       "RemoteUsername": "laylaparast",
       "RemoteRef": "devel",
-      "RemoteSha": "7b222bf528d32eed762a28895aca2046bfbc2b19",
+      "RemoteSha": "93d32ea93e02a07bee8e93827a3fd8028f9211c3",
       "NeedsCompilation": "no",
       "Author": "Layla Parast [aut, cre], Arthur Hughes [aut]",
       "Maintainer": "Layla Parast <parast@austin.utexas.edu>",

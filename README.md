@@ -229,10 +229,20 @@ Runs scripts to produce simulation results.
 source("analysis/simulation/simulation_master.R")
 ```
 
+Scenarios (one script each in `analysis/simulation/main/`; shared settings in
+`analysis/simulation/simulation_settings.R`, helper functions in `R/simulation_functions.R`):
+
+- S1: calibration (false positive rate) under the least favourable configuration
+- S2: power for valid markers
+- S3: CI- vs PI-based test under between-trial heterogeneity
+- S4: FDR and power after Benjamini-Hochberg adjustment, with a mix of valid and invalid markers
+
 Outputs: 
 
-- Main simulation results (Figures 1, 2) 
-- Supplementary simulation results (Web Figures 4-8)
+- Main simulation results (`Figure_S*.pdf`)
+- Supplementary simulation results for the PI-based test (`WebFigure_S*.pdf`)
+
+Previous simulation scripts are kept in `analysis/simulation/archive/`.
 
 Saved in:
 
@@ -263,11 +273,10 @@ In RStudio, on default key bindings this can be achieved by
 - typing e.g. `J = 10000` and clicking "Replace All"
 - Running the master script
 
-Otherwise, one may exclude the simulation files producing results for the Supplementary Information to speed up the computational time. This involves
-
-- opening the file `analysis/simulation/simulation_master.R` 
-- commenting out with `#` the lines following `# Supporting information`
-- running `analysis/analysis_master.R`
+The simulation scenarios use the following settings for the number of markers or replicates:
+`J` (S1, S2) in `analysis/simulation/simulation_settings.R`, `J_S3` in the S3 script,
+and `J_S4` and `n_rep` in the S4 script. Results are cached in `output/results/simulation/`,
+so a scenario is only re-run if its results file is deleted.
 
 This pipeline can be run in a few hours on a standard PC. 
 
