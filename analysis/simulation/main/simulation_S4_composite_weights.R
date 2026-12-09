@@ -143,8 +143,8 @@ fig_rmse <- plot_data |>
 
 fig_rmse
 
-ggsave(fs::path(sim_figures_folder, "Figure_S4_composite_weights_rmse.pdf"),
-       fig_rmse, width = 20, height = 10, units = "cm")
+save_sim_figure("Figure_S4_composite_weights_rmse.pdf",
+                fig_rmse, width = 20, height = 10)
 
 # Figure 2: mean of the composite surrogacy parameter across new trials
 fig_mu <- scheme_boxplot(plot_data, mu_gamma) +
@@ -154,8 +154,8 @@ fig_mu <- scheme_boxplot(plot_data, mu_gamma) +
 
 fig_mu
 
-ggsave(fs::path(sim_figures_folder, "WebFigure_S4_composite_weights_mu.pdf"),
-       fig_mu, width = 20, height = 10, units = "cm")
+save_sim_figure("WebFigure_S4_composite_weights_mu.pdf",
+                fig_mu, width = 20, height = 10)
 
 # Figure 3: SD of the composite surrogacy parameter across new trials
 fig_tau <- scheme_boxplot(plot_data, tau_gamma) +
@@ -165,5 +165,5 @@ fig_tau <- scheme_boxplot(plot_data, tau_gamma) +
 
 fig_tau
 
-ggsave(fs::path(sim_figures_folder, "WebFigure_S4_composite_weights_tau.pdf"),
-       fig_tau, width = 20, height = 10, units = "cm")
+save_sim_figure("WebFigure_S4_composite_weights_tau.pdf",
+                fig_tau, width = 20, height = 10)

@@ -10,7 +10,7 @@
 source(fs::path("analysis", "simulation", "simulation_settings.R"))
 
 J_S9 <- 10000 # markers per cell (MC SE of a rejection rate <= 0.005)
-nm_S9 <- 50 # sigma = epsilon
+sigma_rel_S9 <- 1
 mu_rel_S9 <- seq(0, 2, by = 0.1) # mu_j / epsilon
 tau_rel_S9 <- c(0, 0.5, 1)
 
@@ -21,7 +21,7 @@ cell_fun <- function(s) {
     J = J_S9, M = s$M,
     mu = s$mu_rel * epsilon,
     tau = s$tau_rel * epsilon,
-    sigma = sigma_from_nm(nm_S9)
+    sigma = sigma_rel_S9 * epsilon
   )
   p <- fit_markers(dat$delta, dat$sd, epsilon, cores = n_cores)
   tibble(rejection = rejection_rate(p[, "p_ci"], alpha))
@@ -57,5 +57,5 @@ fig <- ggplot(results, aes(mu_rel, rejection, colour = M)) +
 
 fig
 
-ggsave(fs::path(sim_figures_folder, "WebFigure_S9_rejection_vs_mu.pdf"),
-       fig, width = 26, height = 10, units = "cm")
+save_sim_figure("WebFigure_S9_rejection_vs_mu.pdf",
+                fig, width = 26, height = 10)

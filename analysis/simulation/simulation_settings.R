@@ -20,15 +20,12 @@ J = 100000
 # Number of trials
 M_grid <- c(3, 10, 25)
 
-# Within-trial variance: sigma^2_{m,j} = nu / n_m. With nu = 0.5, sigma = epsilon
-# at n_m = 50. For reference, a rank-based delta estimated from n_m subjects
-# split equally between arms has variance of order 1 / (3 n_m) under no effect.
-# TODO: check against the range of sd.delta observed in the data applications.
-nu <- 0.5
-nm_grid <- c(10, 50, 250) # sigma / epsilon = 2.24, 1, 0.45
-
-# Within-trial SD relative to epsilon, set directly (S2, S4)
+# Within-trial SD sigma_{m,j}, relative to epsilon (trial-level scenarios)
 sigma_rel_grid <- c(0.5, 1, 2)
+
+# Trial sizes (subjects per trial, split equally between arms) for the
+# individual-level check of the within-trial estimates (S6)
+nm_grid <- c(10, 50, 250)
 
 # Between-trial SD tau_j, relative to epsilon
 tau_rel_grid <- c(0, 0.5, 1, 2)
@@ -47,8 +44,21 @@ for (f in c(sim_results_folder, sim_figures_folder)) {
   dir.create(f, recursive = TRUE, showWarnings = FALSE)
 }
 
-# Within-trial SD from sample size
-sigma_from_nm <- function(nm) sqrt(nu / nm)
+# Manuscript figure folders (the LaTeX project, synced with PLMlatex via git):
+# main-text figures (Figure_*) and supplementary figures (WebFigure_*)
+ms_figures_folder <- fs::path("manuscript", "latex", "graphics", "simulation")
+ms_web_figures_folder <- fs::path("manuscript", "latex", "graphics", "supplementary", "simulation")
+
+# Save a figure to the output folder and copy it to the manuscript folder
+save_sim_figure <- function(filename, plot, width, height, units = "cm") {
+  out <- fs::path(sim_figures_folder, filename)
+  ggsave(out, plot, width = width, height = height, units = units)
+  ms_folder <- if (startsWith(filename, "WebFigure")) ms_web_figures_folder else ms_figures_folder
+  dir.create(ms_folder, recursive = TRUE, showWarnings = FALSE)
+  file.copy(out, fs::path(ms_folder, filename), overwrite = TRUE)
+  invisible(out)
+}
+
 
 # Plot styling shared across figures
 test_cols <- c("CI-based" = "#4D74B8", "PI-based" = "#BD0087")

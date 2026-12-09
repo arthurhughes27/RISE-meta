@@ -82,5 +82,5 @@ fig <- ggplot(plot_data, aes(mu_valid_rel, value, colour = correction, linetype 
 
 fig
 
-ggsave(fs::path(sim_figures_folder, "WebFigure_S5_multiple_testing.pdf"),
-       fig, width = 26, height = 11, units = "cm")
+save_sim_figure("WebFigure_S5_multiple_testing.pdf",
+                fig, width = 26, height = 11)

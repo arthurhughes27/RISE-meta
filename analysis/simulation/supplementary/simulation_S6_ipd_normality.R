@@ -6,7 +6,7 @@
 # true delta and each trial is an independent replicate of stage 1. In each trial
 # delta_hat and its placement-value SE are computed, and the standardised
 # estimates z_m = (delta_hat_m - delta_m) / sigma_hat_m should be close to N(0, 1).
-# Trial sizes n_m follow nm_grid (as in S1 and S3), split equally between arms.
+# Trial sizes n_m from nm_grid, split equally between arms.
 
 source(fs::path("analysis", "simulation", "simulation_settings.R"))
 
@@ -82,5 +82,5 @@ fig <- ggplot(plot_data, aes(z)) +
 
 fig
 
-ggsave(fs::path(sim_figures_folder, "WebFigure_S6_ipd_normality.pdf"),
-       fig, width = 24, height = 9, units = "cm")
+save_sim_figure("WebFigure_S6_ipd_normality.pdf",
+                fig, width = 24, height = 9)

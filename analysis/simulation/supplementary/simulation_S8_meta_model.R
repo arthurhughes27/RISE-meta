@@ -13,7 +13,7 @@
 source(fs::path("analysis", "simulation", "simulation_settings.R"))
 
 J_S8 <- 20000 # markers per cell (MC SE of the FPR at alpha = 0.05: 0.0015)
-nm_S8 <- 50 # sigma = epsilon
+sigma_rel_S8 <- 1
 models <- tribble(
   ~model, ~test,  ~label,
   "FE",   "z",    "FE",
@@ -29,7 +29,7 @@ cell_fun <- function(s) {
     J = J_S8, M = s$M,
     mu = sample(c(-epsilon, epsilon), J_S8, replace = TRUE),
     tau = s$tau_rel * epsilon,
-    sigma = sigma_from_nm(nm_S8)
+    sigma = sigma_rel_S8 * epsilon
   )
   p <- fit_markers(dat$delta, dat$sd, epsilon, cores = n_cores,
                    model = spec$model, test = spec$test)
@@ -70,5 +70,5 @@ fig <- ggplot(results, aes(tau_rel, fpr, colour = model)) +
 
 fig
 
-ggsave(fs::path(sim_figures_folder, "WebFigure_S8_meta_model.pdf"),
-       fig, width = 26, height = 10, units = "cm")
+save_sim_figure("WebFigure_S8_meta_model.pdf",
+                fig, width = 26, height = 10)

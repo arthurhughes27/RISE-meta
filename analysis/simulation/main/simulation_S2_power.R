@@ -51,7 +51,7 @@ power_figure <- function(which_test) {
     theme_sim()
 }
 
-ggsave(fs::path(sim_figures_folder, "Figure_S2_power_CI.pdf"),
-       power_figure("CI-based"), width = 30, height = 11, units = "cm")
-ggsave(fs::path(sim_figures_folder, "WebFigure_S2_power_PI.pdf"),
-       power_figure("PI-based"), width = 30, height = 11, units = "cm")
+save_sim_figure("Figure_S2_power_CI.pdf",
+                power_figure("CI-based"), width = 30, height = 11)
+save_sim_figure("WebFigure_S2_power_PI.pdf",
+                power_figure("PI-based"), width = 30, height = 11)

@@ -4,15 +4,15 @@
 
 source(fs::path("analysis", "simulation", "simulation_settings.R"))
 
-# Settings: number of trials x sample size x between-trial SD
-grid <- expand.grid(M = M_grid, nm = nm_grid, tau_rel = tau_rel_grid)
+# Settings: number of trials x within-trial SD x between-trial SD
+grid <- expand.grid(M = M_grid, sigma_rel = sigma_rel_grid, tau_rel = tau_rel_grid)
 
 cell_fun <- function(s) {
   dat <- simulate_meta_data(
     J = J, M = s$M,
     mu = sample(c(-epsilon, epsilon), J, replace = TRUE),
     tau = s$tau_rel * epsilon,
-    sigma = sigma_from_nm(s$nm)
+    sigma = s$sigma_rel * epsilon
   )
   p <- fit_markers(dat$delta, dat$sd, epsilon, cores = n_cores)
   tibble(
@@ -59,15 +59,15 @@ calibration_figure <- function(which_test) {
   pA <- df |>
     filter(tau_rel == fixed_tau_rel) |>
     mutate(M_lab = factor(label_M(M), levels = label_M(M_grid)),
-           nm = factor(nm)) |>
-    calibration_panel(nm, M_lab, expression(n[m]),
-                      bquote("Number of trials and sample size (" * tau[j] / epsilon == .(fixed_tau_rel) * ")"))
+           sigma_rel = factor(sigma_rel)) |>
+    calibration_panel(sigma_rel, M_lab, expression(sigma[mj] / epsilon),
+                      bquote("Number of trials and within-trial variability (" * tau[j] / epsilon == .(fixed_tau_rel) * ")"))
 
   pB <- df |>
     filter(M == fixed_M, tau_rel %in% tau_rel_B) |>
     mutate(tau_lab = factor(paste0("tau[j] / epsilon == ", tau_rel),
                             levels = paste0("tau[j] / epsilon == ", tau_rel_B)),
-           sigma_rel = factor(round(sigma_from_nm(nm) / epsilon, 2))) |>
+           sigma_rel = factor(sigma_rel)) |>
     calibration_panel(sigma_rel, tau_lab, expression(sigma[mj] / epsilon),
                       bquote("Between- and within-trial variability (" * M == .(fixed_M) * ")"))
 
@@ -77,7 +77,7 @@ calibration_figure <- function(which_test) {
 fig_main <- calibration_figure("CI-based")
 fig_supp <- calibration_figure("PI-based")
 
-ggsave(fs::path(sim_figures_folder, "Figure_S1_calibration_CI.pdf"),
-       fig_main, width = 30, height = 22, units = "cm")
-ggsave(fs::path(sim_figures_folder, "WebFigure_S1_calibration_PI.pdf"),
-       fig_supp, width = 30, height = 22, units = "cm")
+save_sim_figure("Figure_S1_calibration_CI.pdf",
+                fig_main, width = 30, height = 22)
+save_sim_figure("WebFigure_S1_calibration_PI.pdf",
+                fig_supp, width = 30, height = 22)

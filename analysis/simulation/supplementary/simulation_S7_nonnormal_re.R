@@ -14,7 +14,7 @@
 source(fs::path("analysis", "simulation", "simulation_settings.R"))
 
 J_S7 <- 20000 # markers per cell (MC SE of the FPR at alpha = 0.05: 0.0015)
-nm_S7 <- 250
+sigma_rel_S7 <- 0.5
 tau_rel_S7 <- c(0.5, 1, 2)
 re_dists <- c(Normal = "normal", Skewed = "skewed", `Heavy-tailed` = "heavy")
 
@@ -27,7 +27,7 @@ cell_fun <- function(s) {
     J = J_S7, M = s$M,
     mu = mu,
     tau = s$tau_rel * epsilon,
-    sigma = sigma_from_nm(nm_S7),
+    sigma = sigma_rel_S7 * epsilon,
     re_dist = s$re_dist
   )
   p <- fit_markers(dat$delta, dat$sd, epsilon, cores = n_cores)
@@ -70,5 +70,5 @@ fig <- ggplot(results, aes(factor(M), fpr, colour = re_dist, group = re_dist)) +
 
 fig
 
-ggsave(fs::path(sim_figures_folder, "WebFigure_S7_nonnormal_re.pdf"),
-       fig, width = 26, height = 10, units = "cm")
+save_sim_figure("WebFigure_S7_nonnormal_re.pdf",
+                fig, width = 26, height = 10)
