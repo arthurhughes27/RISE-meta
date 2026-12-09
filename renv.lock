@@ -1072,7 +1072,7 @@
       "Type": "Package",
       "Title": "Rank-Based Test to Evaluate a Surrogate Marker",
       "Authors@R": "c(person(\"Layla\", \"Parast\", role = c(\"aut\", \"cre\"), email = \"parast@austin.utexas.edu\"), person(\"Arthur\", \"Hughes\", role = c(\"aut\"), email = \"arthur.hughes@u-bordeaux.fr\"))",
-      "Description": "Uses a novel rank-based nonparametric approach to evaluate a surrogate marker in a small sample size setting. Details are described in Parast et al (2024) <doi:10.1093/biomtc/ujad035> and Hughes A et al (2025) <doi:10.1002/sim.70241>. A tutorial for this package can be found at <https://www.laylaparast.com/surrogaterank> and a Shiny App  implementing the package can be found at  <https://parastlab.shinyapps.io/SurrogateRankApp/>.",
+      "Description": "Uses a novel rank-based nonparametric approach to evaluate a surrogate marker in a small sample size setting. Details are described in Parast et al (2024) <doi:10.1093/biomtc/ujad035>, in Hughes A et al (2025) <doi:10.1002/sim.70241>, and in Hughes A et al (2026) <doi:10.48550/arXiv.2605.03819>. A tutorial for this package can be found at <https://www.laylaparast.com/surrogaterank> and a Shiny App  implementing the package can be found at  <https://parastlab.shinyapps.io/SurrogateRankApp/>.",
       "License": "GPL",
       "Encoding": "UTF-8",
       "Imports": [
@@ -1093,20 +1093,16 @@
         "roxygen2"
       ],
       "Roxygen": "list(markdown = TRUE)",
-      "RoxygenNote": "7.3.3",
       "Config/testthat/edition": "3",
-      "RemoteType": "github",
-      "RemoteHost": "api.github.com",
-      "RemoteRepo": "SurrogateRank",
-      "RemoteUsername": "laylaparast",
-      "RemoteRef": "devel",
-      "RemoteSha": "93d32ea93e02a07bee8e93827a3fd8028f9211c3",
-      "NeedsCompilation": "no",
+      "Config/roxygen2/version": "8.1.0",
       "Author": "Layla Parast [aut, cre], Arthur Hughes [aut]",
       "Maintainer": "Layla Parast <parast@austin.utexas.edu>",
-      "Depends": [
-        "R (>= 3.5.0)"
-      ]
+      "RemoteType": "github",
+      "RemoteHost": "api.github.com",
+      "RemoteUsername": "laylaparast",
+      "RemoteRepo": "SurrogateRank",
+      "RemoteRef": "596db9863d0683f2a9973a71c0c41159cd064d72",
+      "RemoteSha": "596db9863d0683f2a9973a71c0c41159cd064d72"
     },
     "TH.data": {
       "Package": "TH.data",

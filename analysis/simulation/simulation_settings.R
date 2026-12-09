@@ -1,7 +1,7 @@
 # Shared settings for the parametric simulation study (Section 4).
 # Sourced at the top of each scenario script.
 
-library(SurrogateRank) # devel version pinned in renv.lock (commit 93d32ea)
+library(SurrogateRank) # devel version pinned in renv.lock (commit 596db98)
 library(tidyverse)
 library(patchwork)
 
@@ -26,6 +26,9 @@ M_grid <- c(3, 10, 25)
 # TODO: check against the range of sd.delta observed in the data applications.
 nu <- 0.5
 nm_grid <- c(10, 50, 250) # sigma / epsilon = 2.24, 1, 0.45
+
+# Within-trial SD relative to epsilon, set directly (S2, S4)
+sigma_rel_grid <- c(0.5, 1, 2)
 
 # Between-trial SD tau_j, relative to epsilon
 tau_rel_grid <- c(0, 0.5, 1, 2)

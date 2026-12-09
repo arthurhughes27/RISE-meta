@@ -229,18 +229,28 @@ Runs scripts to produce simulation results.
 source("analysis/simulation/simulation_master.R")
 ```
 
-Scenarios (one script each in `analysis/simulation/main/`; shared settings in
-`analysis/simulation/simulation_settings.R`, helper functions in `R/simulation_functions.R`):
+Scenarios (one script each; shared settings in `analysis/simulation/simulation_settings.R`,
+helper functions in `R/simulation_functions.R`).
+
+Main text (`analysis/simulation/main/`):
 
 - S1: calibration (false positive rate) under the least favourable configuration
-- S2: power for valid markers
+- S2: power for a perfect surrogate on average (mu = 0)
 - S3: CI- vs PI-based test under between-trial heterogeneity
-- S4: FDR and power after Benjamini-Hochberg adjustment, with a mix of valid and invalid markers
+- S4: composite weights (proposed vs equal), evaluated in new trials
+
+Supplementary material (`analysis/simulation/supplementary/`):
+
+- S5: power and FDR for different multiplicity corrections, by strength of the valid markers
+- S6: normality of the standardised within-trial estimates, from individual-level data
+- S7: calibration with non-normal (skewed, heavy-tailed) random effects
+- S8: calibration under alternative meta-analysis models (FE, RE with conventional or HKSJ variance)
+- S9: rejection rate as a function of the pooled surrogacy parameter
 
 Outputs: 
 
 - Main simulation results (`Figure_S*.pdf`)
-- Supplementary simulation results for the PI-based test (`WebFigure_S*.pdf`)
+- Supplementary simulation results (`WebFigure_S*.pdf`), including the PI-based versions of S1 and S2
 
 Previous simulation scripts are kept in `analysis/simulation/archive/`.
 
@@ -275,7 +285,8 @@ In RStudio, on default key bindings this can be achieved by
 
 The simulation scenarios use the following settings for the number of markers or replicates:
 `J` (S1, S2) in `analysis/simulation/simulation_settings.R`, `J_S3` in the S3 script,
-and `J_S4` and `n_rep` in the S4 script. Results are cached in `output/results/simulation/`,
+`n_rep_S4` in the S4 script, `J_S5` and `n_rep` in the S5 script, `M_S6` in the S6 script
+and `J_S7`, `J_S8`, `J_S9` in the S7-S9 scripts. Results are cached in `output/results/simulation/`,
 so a scenario is only re-run if its results file is deleted.
 
 This pipeline can be run in a few hours on a standard PC. 
