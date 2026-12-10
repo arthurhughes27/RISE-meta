@@ -1,8 +1,17 @@
-# Master application script: runs all application scripts
-# Main manuscript
-source(fs::path("analysis", "application", "main", "application_lowDim.R"))
-source(fs::path("analysis", "application", "main", "application_highDim.R"))
+# Master application script: runs all application scripts (day-7 influenza
+# application; settings in application_settings.R, shared setup in application_setup.R).
+# Results are cached in output/results/application/ (delete a file to re-run).
+# Previous application scripts are kept in analysis/application/archive/.
 
-# Supporting information
-source(fs::path("analysis", "application", "supplementary", "application_supplementary_FE.R"))
-source(fs::path("analysis", "application", "supplementary", "application_supplementary_geneset.R"))
+scripts <- c(
+  # Main text
+  "main/application_screening.R",              # PI-based screening of the BTMs
+  # Supplementary material
+  "supplementary/application_screening_CI.R",  # CI-based screening
+  "supplementary/application_crossfit_LOTO.R"  # leave-one-trial-out composite (top K modules)
+)
+
+for (s in scripts) {
+  message("Running ", s)
+  local(source(fs::path("analysis", "application", s), local = TRUE))
+}

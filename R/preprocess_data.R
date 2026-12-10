@@ -1,9 +1,20 @@
 # Function to pre-process the IS2 dataframe to extract valid participants for a given timepoint,
 # and performing sample splitting if desired
+#   response         : immune response used as the clinical endpoint, chosen per study
+#                      (the same assay for all participants of a study):
+#                      "nAb.priority" (nAb where available, otherwise HAI; used in the
+#                      archived application), "hai.priority" (HAI where available,
+#                      otherwise nAb), "hai" or "nAb" (only that assay)
+# The assay used is returned in the column response_assay.
+#   min.participants : studies with fewer participants are removed (the default of 6
+#                      reproduces the archived application; 1 keeps all studies)
 preprocess_data = function(df,
                            tp,
                            screen.fraction = 1,
-                           seed = 12345) {
+                           seed = 12345,
+                           response = c("nAb.priority", "hai.priority", "hai", "nAb"),
+                           min.participants = 6) {
+  response <- match.arg(response)
   set.seed(seed)
   
   # Gene columns present in the data with no missing values
@@ -24,6 +35,13 @@ preprocess_data = function(df,
     filter(!is.na(immResp_mean_nAb_pre_value)) %>%
     pull(study_accession) %>%
     unique()
+  hai_studies <- df %>%
+    filter(!is.na(immResp_mean_hai_pre_value)) %>%
+    pull(study_accession) %>%
+    unique()
+  if (response == "hai.priority") nab_studies <- setdiff(nab_studies, hai_studies)
+  if (response == "hai") nab_studies <- character(0)
+  if (response == "nAb") nab_studies <- unique(df$study_accession)
   
   # Filter only inactivated influenza vaccine participants
   df_filtered <- df  %>%
@@ -45,7 +63,8 @@ preprocess_data = function(df,
         study_accession %in% nab_studies,
         immResp_mean_nAb_post_value,
         immResp_mean_hai_post_value
-      )
+      ),
+      response_assay = ifelse(study_accession %in% nab_studies, "nAb", "HAI")
     )
   
   # Filter any participants lacking immune responses
@@ -60,10 +79,10 @@ preprocess_data = function(df,
            sum(study_time_collected == tp) == 1)  %>%
     ungroup()
   
-  # Remove studies without at least 5 participants
+  # Remove studies with fewer than min.participants participants
   df_filtered = df_filtered %>%
     group_by(study_accession) %>%
-    filter(length(unique(participant_id)) > 5) %>%
+    filter(length(unique(participant_id)) >= min.participants) %>%
     ungroup()
   
   # Select relevant columns to keep
@@ -74,6 +93,7 @@ preprocess_data = function(df,
       study_time_collected,
       response_pre,
       response_post,
+      response_assay,
       all_of(gene_names)
     ) %>%
     arrange(participant_id)

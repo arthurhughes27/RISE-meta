@@ -194,6 +194,7 @@ Outputs:
 
 - visual description of dataset (Web Figure 1)
 - data for flowchart of samples after each preprocessing step (Web Figure 2)
+- estimated effect of vaccination on the antibody titer (U_Y) in each study of the day-7 application
 
 Saved in:
 
@@ -204,20 +205,31 @@ Saved in:
 
 ### Application
 
-Runs main and supplementary analyses on real data. 
+Runs the influenza vaccine application: Blood Transcriptional Modules (mean expression) at day 7
+against day 0 as candidate surrogates of the antibody response (HAI titer, or neutralising antibody
+titer in studies without HAI), with each study as one trial and a fixed equivalence margin
+epsilon = 0.2. Settings are in `analysis/application/application_settings.R` and shared setup in
+`analysis/application/application_setup.R`.
 
 ```r
 source("analysis/application/application_master.R")
 ```
-Outputs: 
 
-- Low-dimensional data application (Figure 3)
-- High-dimensional data application (Figures 3, 4)
-- Supplementary analyses (Supplementary Web Figures 9-13)
+Main text (`analysis/application/main/`):
+
+- `application_screening.R`: RISE-Meta screening with the prediction-interval-based test
+
+Supplementary material (`analysis/application/supplementary/`):
+
+- `application_screening_CI.R`: screening with the confidence-interval-based test
+- `application_crossfit_LOTO.R`: leave-one-trial-out composite of the top 10 modules, evaluated in the held-out trial
 
 Saved in:
 
-- `output/figures/application/`
+- `output/results/application/` (cached inputs and results)
+- `output/figures/application/` (figures, also copied to `manuscript/latex/graphics/`)
+
+Previous application scripts are kept in `analysis/application/archive/` (run them with `analysis/application/archive/application_master.R`).
 
 ---
 
