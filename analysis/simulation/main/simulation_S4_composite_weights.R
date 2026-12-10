@@ -4,11 +4,12 @@
 # Each replicate:
 #   1. Simulate individual-level training data from M_train trials for K valid
 #      markers, in two quality classes:
-#        - strong: mu_j close to 0, no between-trial heterogeneity
-#        - weak:   mu_j further from 0 (but within the margin), heterogeneous
+#        - strong: mu_j = 0.5 epsilon, small between-trial heterogeneity
+#        - weak:   mu_j = 0.9 epsilon (just within the margin), heterogeneous
 #      Biases are one-sided (mu_j >= 0, i.e. U_S < U_Y: markers capture part of
-#      the effect on Y), and trial-level deviations are correlated across
-#      markers (rho_delta), so that neither cancels when markers are summed.
+#      the effect on Y), and the trial-level deviation is common to all
+#      markers (rho_delta = 1, delta_{m,j} = mu_j + tau_j Z_m), so that neither
+#      cancels when markers are summed.
 #   2. Estimate mu_j, tau_j^2 and the within-trial variances by RISE-Meta
 #      (stages 1 and 2) and compute the proposed weights lambda_j
 #      (strength x precision) for all K markers.
@@ -26,24 +27,27 @@
 
 source(fs::path("analysis", "simulation", "simulation_settings.R"))
 
-n_rep_S4 <- 200 # replicates per setting
+n_rep_S4 <- 500 # replicates per setting
 K_S4 <- 20 # number of (valid) markers in the composite
 
 n_train <- 50 # subjects per arm in each training trial
 n_new_trials <- 10000 # new trials for the exact evaluation (cheap)
 prop_strong <- 0.5 # proportion of strong markers
 
-# Marker classes (mu_j in units of epsilon; tau_j in units of epsilon)
-mu_strong <- c(0, 0.1) # mu_j ~ U(0, 0.1 epsilon)
-tau_strong <- 0
-mu_weak <- c(0.25, 0.75) # mu_j ~ U(0.25 epsilon, 0.75 epsilon)
+# Marker classes (mu_j and tau_j in units of epsilon)
+mu_strong <- 0.5
+tau_strong <- 0.1
+mu_weak <- 0.9
 tau_weak <- 0.5
 
-# Correlations: all markers form one block; high within-subject correlation
-# (rho_SS) keeps the inflation of the composite's effect small, and
-# rho_delta correlates the trial-level deviations of the markers.
+# Correlations: all markers form one block. Within subjects, markers share a
+# common factor (rho_SS); combining them inflates the composite's effect
+# relative to a single marker, which partly offsets their bias mu_j > 0.
+# Y is independent of the markers given treatment (rho_YS = 0, which only
+# affects the precision of delta_hat). Between trials, the deviation Z_m is
+# common to all markers (rho_delta = 1).
 ipd_args <- list(theta_Y_mean = 1, theta_Y_sd = 0.3, # effect on Y across trials
-                 rho_YS = 0.3, rho_SS = 0.5, rho_delta = 0.5)
+                 rho_YS = 0, rho_SS = 0.5, rho_delta = 1)
 block_S4 <- rep(1, K_S4)
 
 grid <- expand.grid(M_train = c(3, 10, 25))
@@ -52,9 +56,7 @@ one_replicate <- function(M_train) {
   # Marker population: strong markers first, then weak
   J_strong <- round(prop_strong * K_S4)
   strong <- seq_len(K_S4) <= J_strong
-  mu <- epsilon * ifelse(strong,
-                         runif(K_S4, mu_strong[1], mu_strong[2]),
-                         runif(K_S4, mu_weak[1], mu_weak[2]))
+  mu <- epsilon * ifelse(strong, mu_strong, mu_weak)
   tau <- epsilon * ifelse(strong, tau_strong, tau_weak)
 
   # 1. Training data
