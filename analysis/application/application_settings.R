@@ -6,10 +6,12 @@
 # baseline expression is taken at day 0
 app_tp <- 7
 
-# Clinical endpoint: HAI titer (mean over strains), or the neutralising antibody
-# titer in studies without HAI; one assay per study.
-# U_Y,m = P(post-vaccination titer > pre-vaccination titer) within subject
-app_response <- "hai.priority"
+# Clinical endpoint: HAI titer, the mean over the three strains of each study's
+# trivalent vaccine formulation, in every study. Studies without HAI are excluded
+# (SDY80, where participants also received the pandemic H1N1 vaccine, so the
+# intervention differs). U_Y,m = P(post-vaccination titer > pre-vaccination titer)
+# within subject
+app_response <- "hai"
 
 # Trials are entire studies (study_accession); no study is excluded for its size
 app_min_participants <- 1

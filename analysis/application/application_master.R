@@ -6,9 +6,9 @@
 scripts <- c(
   # Main text
   "main/application_screening.R",              # PI-based screening of the BTMs
+  "main/application_crossfit_LOTO.R",          # leave-one-trial-out composite (top K modules)
   # Supplementary material
-  "supplementary/application_screening_CI.R",  # CI-based screening
-  "supplementary/application_crossfit_LOTO.R"  # leave-one-trial-out composite (top K modules)
+  "supplementary/application_screening_CI.R"   # CI-based screening
 )
 
 for (s in scripts) {

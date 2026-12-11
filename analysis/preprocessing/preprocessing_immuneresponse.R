@@ -313,8 +313,21 @@ mean_response_nAb <- response_MFC_df %>%
     immResp_mean_nAb_log2_FC = log2(immResp_mean_nAb_FC)
   )
 
+# The mean HAI response is taken over the strains of the trivalent vaccine (TIV)
+# formulation of each study. SDY520 (TIV 2013) and SDY640 (TIV 2014) also measured
+# HAI against B/Brisbane/60/2008 (B/Victoria lineage), which was only included in
+# the quadrivalent formulation of the 2013-14 and 2014-15 seasons; the TIV
+# B strain was B/Massachusetts/2/2012. All other studies measured exactly the
+# three TIV strains in the inactivated vaccine groups.
+non_tiv_strains_hai <- tibble::tribble(
+  ~study_accession, ~response_strain_analyte,
+  "SDY520",         "B/Brisbane/60/2008",
+  "SDY640",         "B/Brisbane/60/2008"
+)
+
 mean_response_hai <- response_MFC_df %>%
   filter(assay == "hai") %>%
+  anti_join(non_tiv_strains_hai, by = c("study_accession", "response_strain_analyte")) %>%
   group_by(participant_id, study_accession) %>%
   summarise(
     immResp_mean_hai_pre_value  = mean(response_MFC_pre_value, na.rm = TRUE),
