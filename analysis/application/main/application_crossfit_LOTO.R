@@ -1,4 +1,4 @@
-# Supplementary analysis: leave-one-trial-out cross-fitting of the composite surrogate.
+# Main analysis: leave-one-trial-out cross-fitting of the composite surrogate.
 # For each trial m (study):
 #   1. run the RISE-Meta screening (stages 1 and 2, PI-based test) on the other trials;
 #   2. take the top K modules ranked by the PI-based p-value (a fixed number of
@@ -86,13 +86,16 @@ crossfit$estimates %>% print(n = Inf, width = Inf)
 write_csv(crossfit$estimates, fs::path(app_results_folder, paste0("crossfit_LOTO_top", app_top_K, "_day", app_tp, ".csv")))
 write_csv(crossfit$top, fs::path(app_results_folder, paste0("crossfit_LOTO_top", app_top_K, "_modules_day", app_tp, ".csv")))
 
-# Number of folds in which each module is among the top K
+# Number of folds in which each module is among the top K, and in which it
+# receives a non-zero weight
 module_frequency <- crossfit$top %>%
-  count(marker, name = "n_folds") %>%
-  arrange(desc(n_folds))
+  group_by(marker) %>%
+  summarise(n_folds = n(), n_folds_nonzero = sum(weight > 0), mean_weight = mean(weight),
+            .groups = "drop") %>%
+  arrange(desc(n_folds), desc(mean_weight))
 print(module_frequency, n = Inf)
 
-# ---- Figure ---------------------------------------------------------------------
+# ---- Figures --------------------------------------------------------------------
 
 # Held-out estimates of delta_gamma,m (95% Wald CI), one row per fold
 fig_delta <- crossfit$estimates %>%
@@ -110,4 +113,21 @@ fig_delta <- crossfit$estimates %>%
   theme_app(base_size = 14) +
   theme(panel.grid.major.y = element_blank())
 fig_delta
-save_app_figure("WebFigure_application_crossfit_delta.pdf", fig_delta, width = 20, height = 12)
+save_app_figure("Figure_application_crossfit_delta.pdf", fig_delta, width = 20, height = 12)
+
+# Supplementary figure: top-K modules (and their weights) in each fold. Modules
+# ordered by the number of folds in which they are among the top K; folds in the
+# same order as the figure above. Blank cells: not among the top K in that fold.
+fold_levels <- levels(fct_reorder(crossfit$estimates$held_out, crossfit$estimates$delta))
+fig_modules <- crossfit$top %>%
+  mutate(marker = factor(marker, levels = rev(module_frequency$marker)),
+         held_out = factor(held_out, levels = fold_levels)) %>%
+  ggplot(aes(x = held_out, y = marker, fill = weight)) +
+  geom_tile(colour = "white") +
+  scale_fill_gradient(low = "grey85", high = "#4D74B8", limits = c(0, 1),
+                      name = expression("Weight " * hat(lambda)[j])) +
+  labs(x = "Held-out trial", y = NULL) +
+  theme_app() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1), panel.grid = element_blank())
+fig_modules
+save_app_figure("WebFigure_application_crossfit_modules.pdf", fig_modules, width = 26, height = 14)
